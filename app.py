@@ -100,72 +100,11 @@ if 'running' not in st.session_state:
     st.session_state.running = False
 
 # Tabs 
-tab1, tab2, tab3 = st.tabs(["Live Webcam", "Upload Image", "Upload Video"])
+tab1, tab2= st.tabs(["Upload Image", "Upload Video"])
 
-
-# TAB 1: LIVE WEBCAM 
+# TAB 1: UPLOAD IMAGE 
 
 with tab1:
-    st.markdown("### Live Camera Detection")
-    col1, col2 = st.columns([1, 4])
-    
-    with col1:
-        if not st.session_state.running:
-            if st.button("Start Camera", type="primary", use_container_width=True):
-                st.session_state.running = True
-                st.rerun()
-        else:
-            if st.button("Stop Camera", type="secondary", use_container_width=True):
-                st.session_state.running = False
-                st.rerun()
-
-    if st.session_state.running:
-        st.success("Camera ON — click Stop Camera to stop")
-        cap = cv2.VideoCapture(0)
-        frame_ph = st.empty()
-
-        while st.session_state.running:
-            ret, frame = cap.read()
-            if not ret:
-                st.error("Camera failed")
-                break
-
-            results = model(frame, conf=0.30, iou=0.5, max_det=10, imgsz=800, verbose=False)[0]
-
-            for box in results.boxes:
-                x1, y1, x2, y2 = map(int, box.xyxy[0])
-                
-                # Crop and OCR
-                plate = frame[y1:y2, x1:x2]
-                if plate.size == 0:
-                    continue
-
-                plate = cv2.resize(plate, (240, 80))
-                gray = cv2.cvtColor(plate, cv2.COLOR_BGR2GRAY)
-                text = reader.readtext(gray, detail=0, paragraph=False,
-                       allowlist='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ')
-
-                # CLEAN + VALIDATE
-                plate_no = clean_plate("".join(text))
-                if is_valid_indian_plate(plate_no):
-                    if plate_no not in [p["Plate"] for p in st.session_state.plates]:
-                        st.session_state.plates.append(
-                            {"Time": datetime.now().strftime("%H:%M:%S"), "Plate": plate_no}
-                        )
-
-                # DRAW
-                cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 3)
-                cv2.putText(frame, plate_no, (x1, y1-10), cv2.FONT_HERSHEY_DUPLEX, 1, (0, 255, 0), 2)
-
-            frame_ph.image(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB), channels="RGB")
-
-        cap.release()
-        st.session_state.running = False
-        st.rerun()
-
-# TAB 2: UPLOAD IMAGE 
-
-with tab2:
     st.markdown("### Upload Image")
     uploaded_img = st.file_uploader("Drop an image of a vehicle", type=["jpg", "jpeg", "png"])
 
@@ -204,9 +143,9 @@ with tab2:
         st.success("Image processed!")
 
 
-# TAB 3: UPLOAD VIDEO 
+# TAB 2: UPLOAD VIDEO 
 
-with tab3:
+with tab2:
     st.markdown("### Upload Video")
     uploaded_video = st.file_uploader("Drop a video file", type=["mp4", "avi", "mov"])
 
