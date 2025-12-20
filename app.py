@@ -1,4 +1,10 @@
+import sys
 import streamlit as st
+
+st.title("Debug Check")
+st.write("Python version:", sys.version)
+st.success("App booted successfully")
+
 import easyocr
 import pandas as pd
 from ultralytics import YOLO
