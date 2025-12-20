@@ -1,5 +1,4 @@
 import streamlit as st
-import cv2
 import easyocr
 import pandas as pd
 from ultralytics import YOLO
@@ -8,6 +7,7 @@ import tempfile
 import os
 import numpy as np
 import re
+import cv2
 
 
 DIGIT_TO_LETTER = {
